@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import 'package:vanglish/core/routes/app_routes.dart';
 import 'package:vanglish/core/models/member_model.dart';
 import 'package:vanglish/core/models/room_model.dart';
 import 'package:vanglish/core/network/api_error_handler.dart';
@@ -54,7 +55,7 @@ class RoomMembersController extends GetxController {
       AppSnackbar.info('Member options for ${member.name} are coming soon.');
 
   void messageMember(MemberModel member) =>
-      AppSnackbar.info('Messages with ${member.name} are coming soon.');
+      Get.toNamed<void>(AppRoutes.directChat, arguments: member);
 
   void onNavSelected(AppNavTab tab) => AppNavigator.openTab(tab);
 }

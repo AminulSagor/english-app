@@ -55,7 +55,7 @@ class RoomDetailsController extends GetxController {
   void reviewRequests() => Get.toNamed<void>(AppRoutes.roomPendingMembers, arguments: room);
 
   void messageMember(MemberModel member) =>
-      AppSnackbar.info('Messages with ${member.name} are coming soon.');
+      Get.toNamed<void>(AppRoutes.directChat, arguments: member);
 
   void reportRoom() => Get.toNamed<void>(
     AppRoutes.report,

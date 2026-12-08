@@ -1,7 +1,9 @@
 import 'package:get/get.dart';
 
+import 'package:vanglish/core/routes/app_routes.dart';
+import 'package:vanglish/core/models/room_model.dart';
+import 'package:vanglish/core/models/member_model.dart';
 import 'package:vanglish/core/network/api_error_handler.dart';
-import 'package:vanglish/core/utils/app_snackbar.dart';
 import 'package:vanglish/core/utils/date_formatter.dart';
 import 'package:vanglish/features/notifications/models/notification_group_model.dart';
 import 'package:vanglish/features/notifications/models/notification_model.dart';
@@ -81,10 +83,22 @@ class NotificationController extends GetxController {
     if (!result.isSuccess) notifications.insert(index, item);
   }
 
-  // Room and message screens are built in later steps.
-  void join(NotificationModel item) =>
-      AppSnackbar.info('Joining "${item.roomName ?? 'room'}" is coming soon.');
+  void join(NotificationModel item) => Get.toNamed<void>(
+    AppRoutes.roomChat,
+    arguments: RoomModel(
+      id: item.roomId ?? item.id,
+      title: item.roomName ?? 'Room',
+      language: '',
+      participantCount: 0,
+    ),
+  );
 
-  void reply(NotificationModel item) =>
-      AppSnackbar.info('Messages with ${item.actorName ?? 'this user'} are coming soon.');
+  void reply(NotificationModel item) => Get.toNamed<void>(
+    AppRoutes.directChat,
+    arguments: MemberModel(
+      id: 'notif_${item.id}',
+      name: item.actorName ?? 'User',
+      avatar: item.actorAvatar,
+    ),
+  );
 }
