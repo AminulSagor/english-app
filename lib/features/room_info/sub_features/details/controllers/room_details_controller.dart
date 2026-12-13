@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:vanglish/core/models/member_model.dart';
@@ -8,6 +9,8 @@ import 'package:vanglish/core/routes/app_navigator.dart';
 import 'package:vanglish/core/routes/app_routes.dart';
 import 'package:vanglish/core/utils/app_snackbar.dart';
 import 'package:vanglish/core/widgets/app_bottom_nav.dart';
+import 'package:vanglish/features/dashboard/controllers/dashboard_controller.dart';
+import 'package:vanglish/features/dashboard/sub_features/my_rooms/controllers/my_rooms_controller.dart';
 import 'package:vanglish/features/room_info/models/room_details_model.dart';
 import 'package:vanglish/features/room_info/services/room_info_service.dart';
 import 'package:vanglish/features/room_info/sub_features/details/_widgets/leave_room_dialog.dart';
@@ -62,19 +65,37 @@ class RoomDetailsController extends GetxController {
     arguments: ReportArgsModel(target: ReportTarget.room, targetId: room.id, roomName: room.title),
   );
 
-  void confirmLeave() =>
-      Get.dialog<void>(LeaveRoomDialog(onLeave: leaveRoom, onCancel: () => Get.back<void>()));
-
-  Future<void> leaveRoom() async {
+  Future<void> confirmLeave() async {
     if (isLeaving.value) return;
+    final navigator = Get.key.currentState;
+    if (navigator == null) return;
     isLeaving.value = true;
     try {
+      final dialog = DialogRoute<bool>(
+        context: navigator.context,
+        builder: (context) => LeaveRoomDialog(
+          onLeave: () => Navigator.of(context).pop(true),
+          onCancel: () => Navigator.of(context).pop(false),
+        ),
+      );
+      final confirmed = await navigator.push(dialog);
+      await dialog.completed;
+      if (confirmed != true || isClosed) return;
+
       final result = await ApiErrorHandler.call(() => _service.leaveRoom(room.id));
-      if (!result.isSuccess) return;
-      await AppNavigator.openTab(AppNavTab.myRooms);
+      if (!result.isSuccess || isClosed || !navigator.mounted) return;
+      if (Get.currentRoute != AppRoutes.roomInfo) return;
+
+      if (Get.isRegistered<DashboardController>()) {
+        Get.find<DashboardController>().selectTab(AppNavTab.myRooms);
+        navigator.popUntil((route) => route.settings.name == AppRoutes.home || route.isFirst);
+        Get.find<MyRoomsController>().fetchRooms();
+      } else {
+        AppNavigator.openTab(AppNavTab.myRooms);
+      }
       AppSnackbar.info('You left ${room.title}.');
     } finally {
-      isLeaving.value = false;
+      if (!isClosed) isLeaving.value = false;
     }
   }
 
