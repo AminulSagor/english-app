@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 import 'package:vanglish/core/constants/app_assets.dart';
@@ -32,7 +31,6 @@ class MyRoomsController extends GetxController {
 
   /// Room ids with a join request being sent.
   final joiningIds = <String>{}.obs;
-  final searchController = TextEditingController();
 
   // Dummy until the profile API exists.
   String get userAvatar => MockImages.me;
@@ -51,12 +49,6 @@ class MyRoomsController extends GetxController {
   void onInit() {
     super.onInit();
     fetchRooms();
-  }
-
-  @override
-  void onClose() {
-    searchController.dispose();
-    super.onClose();
   }
 
   Future<void> fetchRooms() async {

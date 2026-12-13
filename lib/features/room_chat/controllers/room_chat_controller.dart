@@ -86,7 +86,7 @@ class RoomChatController extends GetxController {
 
   void showMessageOptions(ChatMessageModel message) => Get.dialog<void>(
     MessageOptionsDialog(
-      canReport: !message.isMine,
+      canReport: true,
       onCopy: () => _closeThen(() => copyText(message)),
       onReply: () => _closeThen(() => startReply(message)),
       onReport: () => _closeThen(() => reportMessage(message)),
