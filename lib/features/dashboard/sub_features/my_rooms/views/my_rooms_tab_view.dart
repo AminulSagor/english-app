@@ -61,11 +61,7 @@ class MyRoomsTabView extends GetView<MyRoomsController> {
             gap,
             Padding(
               padding: horizontal,
-              child: RoomSearchRow(
-                controller: controller.searchController,
-                onChanged: controller.onSearchChanged,
-                onCreateRoom: controller.onCreateRoom,
-              ),
+              child: _MyRoomsSearch(key: ObjectKey(controller), rooms: controller),
             ),
             gap,
             HomeLanguageChips(
@@ -118,4 +114,30 @@ class MyRoomsTabView extends GetView<MyRoomsController> {
       }),
     );
   }
+}
+
+class _MyRoomsSearch extends StatefulWidget {
+  const _MyRoomsSearch({required this.rooms, super.key});
+
+  final MyRoomsController rooms;
+
+  @override
+  State<_MyRoomsSearch> createState() => _MyRoomsSearchState();
+}
+
+class _MyRoomsSearchState extends State<_MyRoomsSearch> {
+  late final _search = TextEditingController(text: widget.rooms.searchQuery.value);
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RoomSearchRow(
+    controller: _search,
+    onChanged: widget.rooms.onSearchChanged,
+    onCreateRoom: widget.rooms.onCreateRoom,
+  );
 }
